@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Crop</title>
+  <meta name="description" content="Saliency-aware image cropping for every social platform.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart <span>Crop</span></h1>
+      <span class="subtitle">Saliency-aware cropping for every platform</span>
+    </header>
+
+    <div id="drop-zone" class="drop-zone">
+      <p>Drop an image here or click to browse</p>
+      <p class="hint">Finds where the eye goes, then frames every crop around it</p>
+      <input type="file" id="file-input" accept="image/*" class="hidden">
+    </div>
+
+    <div id="preview-section" class="preview-section hidden">
+      <div class="preview-header">
+        <h2>Source Analysis</h2>
+        <div class="toggle-group">
+          <button id="btn-heatmap" class="toggle-btn">Saliency</button>
+          <button id="btn-thirds" class="toggle-btn">Thirds</button>
+          <button id="btn-spiral" class="toggle-btn">Golden Spiral</button>
+        </div>
+      </div>
+      <div class="preview-canvas-wrap">
+        <canvas id="preview-canvas"></canvas>
+        <canvas id="overlay-canvas"></canvas>
+      </div>
+    </div>
+
+    <div id="crops-section" class="crops-section hidden">
+      <h2>Platform Crops</h2>
+      <div id="crops-grid" class="crops-grid"></div>
+      <p class="drag-hint">Drag any crop to reposition — composition score updates live</p>
+    </div>
+
+    <div id="actions" class="actions hidden">
+      <button id="btn-download-all" class="btn">Download All (ZIP)</button>
+      <button id="btn-new-image" class="btn btn-secondary">New Image</button>
+    </div>
+
+    <footer>
+      <a href="https://github.com/Noontech-ops/smart-crop">smart-crop</a> — where the eye goes, the crop follows
+    </footer>
+  </div>
+
+  <script src="saliency.js"></script>
+  <script src="composition.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
