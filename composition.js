@@ -73,7 +73,7 @@
     return Math.round(Math.min(100, raw * 100));
   }
 
-  function optimizeCrop(saliency, imgW, imgH, aspectRatio, integral) {
+  function optimizeCrop(saliency, imgW, imgH, aspectRatio, integral, centroid) {
     const { rectSum } = typeof window !== 'undefined' ? window.Saliency : require('./saliency');
     const stride = imgW + 1;
 
@@ -120,6 +120,29 @@
       }
     }
 
+    // Centroid bias: blend toward centering the crop on the saliency centroid
+    if (centroid) {
+      const centroidX = Math.max(0, Math.min(rangeX, Math.round(centroid.x - cropW / 2)));
+      const centroidY = Math.max(0, Math.min(rangeY, Math.round(centroid.y - cropH / 2)));
+      const blendW = 0.6;
+      const blendedX = Math.max(0, Math.min(rangeX, Math.round(bestX * (1 - blendW) + centroidX * blendW)));
+      const blendedY = Math.max(0, Math.min(rangeY, Math.round(bestY * (1 - blendW) + centroidY * blendW)));
+
+      // Final fine search around blended position
+      bestX = blendedX;
+      bestY = blendedY;
+      bestScore = rectSum(integral, stride, bestX, bestY, bestX + cropW - 1, bestY + cropH - 1);
+      const fineStep = Math.max(1, Math.round(Math.max(rangeX, rangeY) / 24));
+      for (let dy = -fineStep * 3; dy <= fineStep * 3; dy += Math.max(1, Math.round(fineStep / 2))) {
+        for (let dx = -fineStep * 3; dx <= fineStep * 3; dx += Math.max(1, Math.round(fineStep / 2))) {
+          const x = Math.max(0, Math.min(rangeX, blendedX + dx));
+          const y = Math.max(0, Math.min(rangeY, blendedY + dy));
+          const s = rectSum(integral, stride, x, y, x + cropW - 1, y + cropH - 1);
+          if (s > bestScore) { bestScore = s; bestX = x; bestY = y; }
+        }
+      }
+    }
+
     return { x: bestX, y: bestY, w: cropW, h: cropH, saliencySum: bestScore };
   }
 
@@ -129,7 +152,7 @@
     const centroid = saliencyCentroid(saliency, imgW, imgH);
 
     return PLATFORMS.map(platform => {
-      const crop = optimizeCrop(saliency, imgW, imgH, platform.ratio, integral);
+      const crop = optimizeCrop(saliency, imgW, imgH, platform.ratio, integral, centroid);
       const relCx = centroid.x - crop.x;
       const relCy = centroid.y - crop.y;
       const clampedCx = Math.max(0, Math.min(crop.w, relCx));
